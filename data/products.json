@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "nama": "Kopi Tubruk Signature",
+    "kategori": "Kopi",
+    "harga": 18000,
+    "stok": 24,
+    "isUnggulan": true,
+    "diskonPersen": 0,
+    "deskripsi": "Seduhan tradisional yang pekat, khas nusantara.",
+    "gambar": "assets/images/kopi_tubruk_signature.webp"
+  },
+  {
+    "id": 2,
+    "nama": "Cold Brew Aren",
+    "kategori": "Kopi",
+    "harga": 22000,
+    "stok": 4,
+    "isUnggulan": false,
+    "diskonPersen": 10,
+    "deskripsi": "Kopi seduh dingin 12 jam dengan gula aren asli.",
+    "gambar": "assets/images/cold_brew_aren.webp"
+  },
+  {
+    "id": 3,
+    "nama": "Choco Regal Creamy",
+    "kategori": "Non-Kopi",
+    "harga": 20000,
+    "stok": 0,
+    "isUnggulan": false,
+    "diskonPersen": 0,
+    "deskripsi": "Coklat belgian dan susu segar dengan taburan biskuit Regal.",
+    "gambar": "assets/images/choco_regal.webp"
+  },
+  {
+    "id": 4,
+    "nama": "Kopi Susu Gula Aren",
+    "kategori": "Kopi",
+    "harga": 25000,
+    "stok": 12,
+    "isUnggulan": true,
+    "diskonPersen": 15,
+    "deskripsi": "Espresso, susu segar, dan gula aren asli.",
+    "gambar": "assets/images/kopi_susu_aren.webp"
+  },
+  {
+    "id": 5,
+    "nama": "Paket Ngopi Santai (2 Gelas)",
+    "kategori": "Bundling",
+    "harga": 40000,
+    "stok": 8,
+    "isUnggulan": true,
+    "diskonPersen": 12,
+    "deskripsi": "Bundling 1 Kopi Tubruk Signature dan 1 Kopi Susu Gula Aren.",
+    "gambar": ""
+  }
+]

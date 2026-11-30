@@ -1,6 +1,6 @@
 "use strict";
 
-console.log("P11 JavaScript aktif");
+console.log("P13 JavaScript aktif");
 
 const produkUmkm = [
     { id: 1, nama: "Kopi Tubruk Signature", kategori: "Kopi", harga: 18000, stok: 24, isUnggulan: true, diskonPersen: 0, deskripsi: "Seduhan tradisional yang pekat, khas nusantara." },
