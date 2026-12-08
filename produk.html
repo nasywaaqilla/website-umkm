@@ -5,8 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produk Kopi Nusa - Website UMKM</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="assets/images/logo_kopi_nusa.webp" type="image/webp">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="js/script.js" defer></script>
     <script type="module" src="js/catalog-api.js"></script>
 </head>
@@ -36,11 +40,16 @@
         </nav>
     </header>
 
-    <main id="konten" class="page">
+    <main id="konten" class="page container py-4">
         <section class="page-hero" aria-labelledby="produk-page-title">
-            <p class="eyebrow">Menu &amp; Harga</p>
-            <h1 id="produk-page-title">Produk Kopi Nusa</h1>
-            <p>Pilih produk sesuai kebutuhan seduh harian, kantor, atau hadiah.</p>
+            <div class="row align-items-center g-4">
+                <div class="col-md-7">
+                    <p class="eyebrow">Menu &amp; Harga</p>
+                    <h1 id="produk-page-title">Produk Kopi Nusa</h1>
+                    <p>Pilih produk sesuai kebutuhan seduh harian, kantor, atau hadiah.</p>
+                </div>
+                </div>
+            </div>
         </section>
 
         <section aria-labelledby="kategori-title">
@@ -55,41 +64,100 @@
         <section aria-labelledby="menu-title">
             <h2 id="menu-title">Menu Produk</h2>
 
-            <div class="gallery-grid">
-                <figure class="media-card">
-                    <span class="product-badge">Best Seller</span>
-                    <img width="640" height="480" loading="lazy" src="assets/images/kopi_tubruk_signature.webp"
-                        alt="Segelas kopi tubruk panas dengan ampas kopi mengendap di dasar cangkir" />
-                    <figcaption>Kopi Tubruk Signature — racikan biji kopi pilihan khas nusantara dengan seduhan
-                        tradisional yang pekat, disajikan dalam gelas 250 ml seharga Rp18.000.</figcaption>
-                </figure>
+            <div class="row g-4">
+                <article class="col-md-6 col-lg-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        <span class="badge text-bg-warning align-self-start product-badge">Best Seller</span>
+                        <img width="640" height="480" loading="lazy" src="assets/images/kopi_tubruk_signature.webp"
+                            class="card-img-top product-photo"
+                            alt="Segelas kopi tubruk panas dengan ampas kopi mengendap di dasar cangkir" />
+                        <div class="card-body d-flex flex-column gap-2">
+                            <h3 class="h5 card-title">Kopi Tubruk Signature</h3>
+                            <p class="card-text">Racikan biji kopi pilihan khas nusantara dengan seduhan tradisional
+                                yang pekat, disajikan dalam gelas 250 ml.</p>
+                            <p class="price mb-3">Rp18.000</p>
+                            <div class="card-actions mt-auto">
+                                <a class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="https://wa.me/6281234567890"><i class="bi bi-whatsapp"
+                                        aria-hidden="true"></i>Pesan<span class="sr-only"> Kopi Tubruk Signature</span></a>
+                                <a class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="produk.html#menu-title"><i class="bi bi-info-circle"
+                                        aria-hidden="true"></i>Detail<span class="sr-only"> Kopi Tubruk Signature</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
 
-                <figure class="media-card">
-                    <img width="640" height="480" loading="lazy" src="assets/images/cold_brew_aren.webp"
-                        alt="Segelas cold brew kopi dengan es batu" />
-                    <figcaption>Cold Brew Aren — kopi seduh dingin yang disaring 12 jam, dipadu gula aren asli,
-                        disajikan dalam gelas 250 ml seharga Rp22.000.</figcaption>
-                </figure>
+                <article class="col-md-6 col-lg-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        <img width="640" height="480" loading="lazy" src="assets/images/cold_brew_aren.webp"
+                            class="card-img-top product-photo" alt="Segelas cold brew kopi dengan es batu" />
+                        <div class="card-body d-flex flex-column gap-2">
+                            <h3 class="h5 card-title">Cold Brew Aren</h3>
+                            <p class="card-text">Kopi seduh dingin yang disaring 12 jam, dipadu gula aren asli,
+                                disajikan dalam gelas 250 ml.</p>
+                            <p class="price mb-3">Rp22.000</p>
+                            <div class="card-actions mt-auto">
+                                <a class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="https://wa.me/6281234567890"><i class="bi bi-whatsapp"
+                                        aria-hidden="true"></i>Pesan<span class="sr-only"> Cold Brew Aren</span></a>
+                                <a class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="produk.html#menu-title"><i class="bi bi-info-circle"
+                                        aria-hidden="true"></i>Detail<span class="sr-only"> Cold Brew Aren</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
 
-                <figure class="media-card">
-                    <img width="640" height="480" loading="lazy" src="assets/images/choco_regal.webp"
-                        alt="Segelas choco regal creamy dengan taburan biskuit Regal di atasnya" />
-                    <figcaption>Choco Regal Creamy — coklat belgian rich dan susu segar dengan taburan biskuit
-                        Regal, disajikan dalam gelas 250 ml seharga Rp20.000.</figcaption>
-                </figure>
+                <article class="col-md-6 col-lg-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        <img width="640" height="480" loading="lazy" src="assets/images/choco_regal.webp"
+                            class="card-img-top product-photo"
+                            alt="Segelas choco regal creamy dengan taburan biskuit Regal di atasnya" />
+                        <div class="card-body d-flex flex-column gap-2">
+                            <h3 class="h5 card-title">Choco Regal Creamy</h3>
+                            <p class="card-text">Coklat belgian rich dan susu segar dengan taburan biskuit Regal,
+                                disajikan dalam gelas 250 ml.</p>
+                            <p class="price mb-3">Rp20.000</p>
+                            <div class="card-actions mt-auto">
+                                <a class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="https://wa.me/6281234567890"><i class="bi bi-whatsapp"
+                                        aria-hidden="true"></i>Pesan<span class="sr-only"> Choco Regal Creamy</span></a>
+                                <a class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="produk.html#menu-title"><i class="bi bi-info-circle"
+                                        aria-hidden="true"></i>Detail<span class="sr-only"> Choco Regal Creamy</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
 
-                <figure class="media-card">
-                    <span class="product-badge">Baru</span>
-                    <img width="640" height="480" loading="lazy" src="assets/images/kopi_susu_aren.webp"
-                        alt="Segelas kopi susu gula aren dengan lapisan gula aren di dasar gelas" />
-                    <figcaption>Kopi Susu Gula Aren (menu terbaru) — memadukan espresso, susu segar, dan gula
-                        aren asli, disajikan dalam gelas 250 ml seharga Rp25.000.</figcaption>
-                </figure>
+                <article class="col-md-6 col-lg-4">
+                    <div class="card product-card h-100 shadow-sm">
+                        <span class="badge text-bg-warning align-self-start product-badge">Baru</span>
+                        <img width="640" height="480" loading="lazy" src="assets/images/kopi_susu_aren.webp"
+                            class="card-img-top product-photo"
+                            alt="Segelas kopi susu gula aren dengan lapisan gula aren di dasar gelas" />
+                        <div class="card-body d-flex flex-column gap-2">
+                            <h3 class="h5 card-title">Kopi Susu Gula Aren</h3>
+                            <p class="card-text">Memadukan espresso, susu segar, dan gula aren asli, disajikan dalam
+                                gelas 250 ml.</p>
+                            <p class="price mb-3">Rp25.000</p>
+                            <div class="card-actions mt-auto">
+                                <a class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="https://wa.me/6281234567890"><i class="bi bi-whatsapp"
+                                        aria-hidden="true"></i>Pesan<span class="sr-only"> Kopi Susu Gula Aren</span></a>
+                                <a class="btn btn-outline-secondary d-inline-flex align-items-center justify-content-center gap-2"
+                                    href="produk.html#menu-title"><i class="bi bi-info-circle"
+                                        aria-hidden="true"></i>Detail<span class="sr-only"> Kopi Susu Gula Aren</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
             </div>
         </section>
 
         <section class="product-section" aria-labelledby="produk-title">
-            <div class="section-heading">
+            <div class="section-heading mb-3">
                 <p class="eyebrow">Katalog</p>
                 <h2 id="produk-title">Produk Unggulan UMKM</h2>
                 <p id="catalog-status" class="catalog-status" aria-live="polite">Produk belum dimuat.</p>
@@ -105,14 +173,14 @@
                 <button type="button" class="filter-button" data-filter="Makanan" aria-pressed="false">Makanan</button>
             </div>
 
-            <div id="produk-dinamis" class="js-product-grid" aria-busy="true"></div>
+            <div id="produk-dinamis" class="row g-4" aria-busy="true"></div>
             <noscript><p class="empty-state">Katalog produk membutuhkan JavaScript untuk dimuat.</p></noscript>
         </section>
 
         <section aria-labelledby="harga-title">
             <h2 id="harga-title">Daftar Harga</h2>
             <div class="table-scroll" role="region" aria-labelledby="harga-caption" tabindex="0">
-                <table>
+                <table class="table table-striped table-bordered">
                     <caption id="harga-caption">Daftar harga normal produk Kopi Nusa</caption>
                     <thead>
                         <tr>
@@ -144,6 +212,55 @@
                         </tr>
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <section aria-labelledby="faq-title">
+            <h2 id="faq-title">FAQ Produk</h2>
+            <div class="accordion" id="faqProduk">
+                <div class="accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#faq-pesan" aria-expanded="true" aria-controls="faq-pesan">
+                            Bagaimana cara memesan produk?
+                        </button>
+                    </h3>
+                    <div id="faq-pesan" class="accordion-collapse collapse show" data-bs-parent="#faqProduk">
+                        <div class="accordion-body">
+                            Pesanan dapat dikirim melalui halaman kontak. Admin akan mengonfirmasi stok dan ongkir.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#faq-stok" aria-expanded="false" aria-controls="faq-stok">
+                            Bagaimana cara mengetahui stok produk?
+                        </button>
+                    </h3>
+                    <div id="faq-stok" class="accordion-collapse collapse" data-bs-parent="#faqProduk">
+                        <div class="accordion-body">
+                            Katalog menampilkan label stok pada setiap produk: tersedia, menipis, atau habis.
+                            Produk yang habis belum dapat dipesan sampai stok diisi ulang.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                            data-bs-target="#faq-diskon" aria-expanded="false" aria-controls="faq-diskon">
+                            Apakah ada diskon untuk produk tertentu?
+                        </button>
+                    </h3>
+                    <div id="faq-diskon" class="accordion-collapse collapse" data-bs-parent="#faqProduk">
+                        <div class="accordion-body">
+                            Ya. Produk yang sedang diskon menampilkan harga coret, harga setelah diskon, dan
+                            persentase potongannya pada katalog.
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     </main>

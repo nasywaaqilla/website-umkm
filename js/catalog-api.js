@@ -1,6 +1,7 @@
 "use strict";
 
 const DATA_URL = "data/products.json";
+const WHATSAPP_URL = "https://wa.me/6281234567890";
 
 const catalogStatus = document.querySelector("#catalog-status");
 const produkGrid = document.querySelector("#produk-dinamis");
@@ -10,207 +11,286 @@ const tombolFilter = document.querySelectorAll("[data-filter]");
 
 let products = [];
 let activeCategory = "Semua";
-let isLoaded = false;
+let loadState = "idle"; 
 
 function setStatus(state, message) {
+  if (!catalogStatus) return;
   catalogStatus.className = "catalog-status";
   if (state) catalogStatus.classList.add(state);
   catalogStatus.textContent = message;
 }
 
-function formatRupiah(nilai) {
-  const angka = Number(nilai);
-  if (!Number.isFinite(angka)) return "Rp 0";
+function formatRupiah(angka) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
     maximumFractionDigits: 0,
-  }).format(angka).replace(/\u00a0/g, " ");
+  }).format(Number(angka) || 0);
 }
 
-function hitungHargaAkhir(harga, diskonPersen = 0) {
-  const persen = Math.min(Math.max(Number(diskonPersen) || 0, 0), 100);
-  return Math.round(harga - (harga * persen) / 100);
+function getStockInfo(stok) {
+  if (stok <= 0) return { label: "Stok habis", className: "stock-badge empty" };
+  if (stok <= 4) return { label: `Stok menipis (${stok})`, className: "stock-badge warning" };
+  return { label: `Tersedia (${stok})`, className: "stock-badge" };
 }
 
-function statusStok(stok) {
-  if (stok <= 0) return { label: "Habis", className: "empty" };
-  if (stok <= 5) return { label: "Stok terbatas", className: "warning" };
-  return { label: "Tersedia", className: "" };
+function isValidProduct(item) {
+  if (item === null || typeof item !== "object" || Array.isArray(item)) return false;
+
+  return (
+    typeof item.nama === "string" && item.nama.trim() !== "" &&
+    typeof item.kategori === "string" && item.kategori.trim() !== "" &&
+    Number.isFinite(item.harga) && item.harga >= 0 &&
+    Number.isInteger(item.stok) && item.stok >= 0
+  );
 }
 
-function validateProducts(data) {
-  if (!Array.isArray(data)) {
-    throw new Error("Format JSON harus berupa Array of Objects.");
+function createStateCard(kind, title, text, withRetry = false) {
+  const col = document.createElement("div");
+  col.className = "col-12";
+
+  const card = document.createElement("div");
+  card.className = `card js-product-card state-card state-card-${kind}`;
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+
+  const h3 = document.createElement("h3");
+  h3.className = "h5 card-title";
+  h3.textContent = title;
+
+  const p = document.createElement("p");
+  p.className = "card-text";
+  p.textContent = text;
+
+  body.append(h3, p);
+
+  if (withRetry) {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-primary mt-2";
+    retry.textContent = "Coba lagi";
+    retry.addEventListener("click", loadProducts);
+    body.append(retry);
   }
-  data.forEach((item, index) => {
-    const valid =
-      item !== null && typeof item === "object" && !Array.isArray(item) &&
-      (typeof item.id === "number" || typeof item.id === "string") &&
-      typeof item.nama === "string" && item.nama.trim() !== "" &&
-      typeof item.kategori === "string" && item.kategori.trim() !== "" &&
-      Number.isFinite(item.harga) &&
-      Number.isFinite(item.stok);
-    if (!valid) {
-      throw new Error(`Data produk ke-${index + 1} tidak lengkap atau salah tipe.`);
-    }
-  });
-  return data;
+
+  card.append(body);
+  col.append(card);
+  return col;
+}
+
+function createIcon(nama) {
+  const ikon = document.createElement("i");
+  ikon.className = `bi ${nama}`;
+  ikon.setAttribute("aria-hidden", "true");
+  return ikon;
+}
+
+function createSrOnly(teks) {
+  const span = document.createElement("span");
+  span.className = "sr-only";
+  span.textContent = teks;
+  return span;
+}
+
+function createPriceElement(product) {
+  const harga = document.createElement("p");
+  harga.className = "price mb-0 mt-auto";
+  harga.textContent = formatRupiah(product.harga);
+  return harga;
+}
+
+function createActions(product) {
+  const actions = document.createElement("div");
+  actions.className = "card-actions mt-2";
+
+  if (product.stok > 0) {
+    const pesan = document.createElement("a");
+    pesan.className = "btn btn-primary d-inline-flex align-items-center justify-content-center gap-2";
+    pesan.href = WHATSAPP_URL;
+    pesan.append(createIcon("bi-whatsapp"), "Pesan", createSrOnly(` ${product.nama}`));
+    actions.append(pesan);
+  } else {
+    const habis = document.createElement("button");
+    habis.type = "button";
+    habis.className = "btn btn-secondary";
+    habis.disabled = true;
+    habis.append("Stok habis", createSrOnly(` untuk ${product.nama}`));
+    actions.append(habis);
+  }
+
+  return actions;
 }
 
 function createProductCard(product) {
-  const card = document.createElement("article");
-  card.classList.add("product-card");
-  card.dataset.productId = product.id;
+  const article = document.createElement("article");
+  article.className = "col-md-6 col-lg-4";
 
-  if (product.gambar) {
-    const figure = document.createElement("figure");
-    figure.classList.add("product-photo-figure");
+  const card = document.createElement("div");
+  card.className = "card product-card js-product-card h-100 shadow-sm";
 
-    const img = document.createElement("img");
-    img.classList.add("product-photo");
-    img.src = product.gambar;
-    img.alt = `Foto ${product.nama}`;
-    img.width = 640;
-    img.height = 480;
-    img.loading = "lazy";
+  const body = document.createElement("div");
+  body.className = "card-body d-flex flex-column gap-2";
 
-    figure.append(img);
-    card.append(figure);
-  }
-
-  const title = document.createElement("h3");
-  title.textContent = product.nama;
-  card.append(title);
-
-  if (product.isUnggulan) {
-    const badge = document.createElement("span");
-    badge.classList.add("badge-unggulan");
+  let badge = null;
+  if (product.isUnggulan === true) {
+    badge = document.createElement("span");
     badge.textContent = "Unggulan";
-    card.append(badge);
   }
 
-  const category = document.createElement("p");
-  category.classList.add("category-note");
-  category.textContent = `${product.kategori} · ${product.deskripsi ?? ""}`;
+  const adaFoto = typeof product.gambar === "string" && product.gambar.trim() !== "";
 
-  const hargaAkhir = hitungHargaAkhir(product.harga, product.diskonPersen);
-  const price = document.createElement("p");
-  price.classList.add("price");
-
-  if (hargaAkhir < product.harga) {
-    const oldPrice = document.createElement("s");
-    oldPrice.classList.add("price-old");
-    oldPrice.textContent = formatRupiah(product.harga);
-
-    const promoPrice = document.createElement("span");
-    promoPrice.classList.add("price-promo");
-    promoPrice.textContent = formatRupiah(hargaAkhir);
-
-    const tag = document.createElement("span");
-    tag.classList.add("discount-tag");
-    tag.textContent = `-${product.diskonPersen}%`;
-
-    price.append(oldPrice, " ", promoPrice, " ", tag);
-  } else {
-    price.textContent = formatRupiah(product.harga);
+  if (badge) {
+    if (adaFoto) {
+      badge.className = "badge text-bg-warning product-badge";
+      card.append(badge);
+    } else {
+      badge.className = "badge text-bg-warning align-self-start";
+      body.append(badge);
+    }
   }
 
-  const info = statusStok(product.stok);
-  const stock = document.createElement("span");
-  stock.classList.add("stock-badge");
-  if (info.className) stock.classList.add(info.className);
-  stock.textContent = info.label;
+  if (adaFoto) {
+    const foto = document.createElement("img");
+    foto.className = "card-img-top product-photo";
+    foto.src = product.gambar.trim();
+    foto.alt = `Foto ${product.nama}`;
+    foto.width = 640;
+    foto.height = 480;
+    foto.loading = "lazy";
 
-  card.append(category, price, stock);
-  return card;
+    foto.addEventListener("error", () => {
+      foto.remove();
+      if (badge && badge.classList.contains("product-badge")) {
+        badge.classList.remove("product-badge");
+        badge.classList.add("align-self-start");
+        body.prepend(badge);
+      }
+    }, { once: true });
+
+    card.append(foto);
+  }
+
+  const kategori = document.createElement("p");
+  kategori.className = "eyebrow mb-0";
+  kategori.textContent = product.kategori;
+
+  const judul = document.createElement("h3");
+  judul.className = "h5 card-title mb-0";
+  judul.textContent = product.nama;
+
+  const deskripsi = document.createElement("p");
+  deskripsi.className = "card-text mb-0";
+  deskripsi.textContent = product.deskripsi ?? "";
+
+  const info = getStockInfo(product.stok);
+  const stok = document.createElement("span");
+  stok.className = `${info.className} align-self-start`;
+  stok.textContent = info.label;
+
+  body.append(kategori, judul, deskripsi, createPriceElement(product), stok, createActions(product));
+  card.append(body);
+  article.append(card);
+  return article;
 }
 
-function updateFeaturedSummary(items) {
+function renderFeaturedSummary(items) {
+  if (!produkUnggulan) return;
   const nama = items.filter((item) => item.isUnggulan === true).map((item) => item.nama);
-  produkUnggulan.textContent = nama.length === 0
-    ? "Belum ada produk unggulan."
-    : `Produk Unggulan: ${nama.join(", ")}`;
+  produkUnggulan.textContent =
+    nama.length > 0 ? `Produk unggulan: ${nama.join(", ")}.` : "Belum ada produk unggulan.";
 }
 
 function renderProducts(items) {
   produkGrid.replaceChildren();
 
   if (items.length === 0) {
-    const empty = document.createElement("p");
-    empty.classList.add("empty-state");
-    empty.textContent = products.length === 0
-      ? "Belum ada data produk yang tersedia."
-      : `Belum ada produk pada kategori ${activeCategory}.`;
-    produkGrid.append(empty);
-    produkRingkasan.textContent = "0 produk ditemukan.";
+    loadState = "empty";
+    const pesan =
+      products.length === 0
+        ? "Data produk kosong. Katalog belum tersedia."
+        : `Belum ada produk pada kategori "${activeCategory}".`;
+    produkGrid.append(createStateCard("empty", "Produk Tidak Ditemukan", pesan));
+    produkRingkasan.textContent = "0 produk ditampilkan.";
+    setStatus("empty", pesan);
     return;
   }
 
+  loadState = "success";
   items.forEach((product) => produkGrid.append(createProductCard(product)));
-  produkRingkasan.textContent = `${items.length} produk ditampilkan.`;
+  produkRingkasan.textContent =
+    `${items.length} dari ${products.length} produk ditampilkan (kategori: ${activeCategory}).`;
+  setStatus("success", `${items.length} produk berhasil dimuat.`);
 }
 
 function applyFilter(category) {
   activeCategory = category;
-  if (!isLoaded) return;
-
-  const filtered = category === "Semua"
-    ? products
-    : products.filter((product) => product.kategori === category);
-
+  const filtered =
+    category === "Semua" ? products : products.filter((p) => p.kategori === category);
   renderProducts(filtered);
-
-  if (products.length === 0) {
-    setStatus("empty", "Request berhasil, tetapi data produk kosong.");
-  } else if (filtered.length === 0) {
-    setStatus("empty", `Belum ada produk pada kategori ${category}.`);
-  } else {
-    setStatus("success", `${filtered.length} dari ${products.length} produk berhasil dimuat.`);
-  }
 }
 
 tombolFilter.forEach((button) => {
   button.addEventListener("click", (event) => {
+    const aktif = event.currentTarget;
     tombolFilter.forEach((item) => {
       item.classList.remove("is-active");
       item.setAttribute("aria-pressed", "false");
     });
-    event.currentTarget.classList.add("is-active");
-    event.currentTarget.setAttribute("aria-pressed", "true");
-    applyFilter(event.currentTarget.dataset.filter ?? "Semua");
+    aktif.classList.add("is-active");
+    aktif.setAttribute("aria-pressed", "true");
+
+    activeCategory = aktif.dataset.filter ?? "Semua";
+    if (loadState === "error" || loadState === "loading" || loadState === "idle") return;
+    applyFilter(activeCategory);
   });
 });
 
 async function loadProducts() {
-  isLoaded = false;
+  if (!produkGrid || !produkRingkasan) return;
+
+  loadState = "loading";
   produkGrid.setAttribute("aria-busy", "true");
-  setStatus("loading", "Memuat data katalog...");
-  produkRingkasan.textContent = "Menunggu data produk.";
-  produkUnggulan.textContent = "Produk unggulan akan muncul setelah data dimuat.";
+  produkGrid.replaceChildren(createStateCard("loading", "Memuat produk...", "Mohon tunggu sebentar."));
+  produkRingkasan.textContent = "Memuat data produk...";
+  setStatus("loading", "Memuat data produk...");
 
   try {
     const response = await fetch(DATA_URL);
 
     if (!response.ok) {
-      throw new Error(`HTTP status ${response.status}`);
+      throw new Error(`HTTP ${response.status}${response.statusText ? " " + response.statusText : ""} pada ${DATA_URL}`);
     }
 
-    products = validateProducts(await response.json());
-    isLoaded = true;
+    const data = await response.json();
+    if (!Array.isArray(data)) {
+      throw new Error("Format JSON tidak valid: data harus berupa Array of Objects.");
+    }
 
-    updateFeaturedSummary(products);
+    products = data.filter(isValidProduct);
+    if (products.length !== data.length) {
+      console.warn(`${data.length - products.length} item produk dilewati karena field tidak lengkap atau tidak valid.`);
+    }
+
+    renderFeaturedSummary(products);
     applyFilter(activeCategory);
   } catch (error) {
-    console.error("Gagal memuat produk:", error);
+    loadState = "error";
     products = [];
-    isLoaded = false;
-    produkGrid.replaceChildren();
-    produkRingkasan.textContent = "Data produk gagal dimuat.";
-    produkUnggulan.textContent = "Produk unggulan tidak dapat dimuat.";
-    setStatus("error", `Gagal memuat produk: ${error.message}`);
+    let pesan = error.message;
+    if (error instanceof SyntaxError) {
+      pesan = "Isi JSON rusak (parse error). Periksa tanda koma/kurung pada products.json.";
+    } else if (error instanceof TypeError) {
+      pesan = "Permintaan gagal. Pastikan halaman dibuka lewat server lokal (bukan file://) dan koneksi stabil.";
+    }
+    console.error("Gagal memuat katalog:", error);
+
+    produkGrid.replaceChildren(createStateCard("error", "Gagal Memuat Produk", pesan, true));
+    produkRingkasan.textContent = "0 produk ditampilkan.";
+    if (produkUnggulan) produkUnggulan.textContent = "Produk unggulan tidak dapat ditampilkan.";
+    setStatus("error", `Gagal memuat produk: ${pesan}`);
   } finally {
-    produkGrid.setAttribute("aria-busy", "false");
+    produkGrid.removeAttribute("aria-busy");
   }
 }
 
